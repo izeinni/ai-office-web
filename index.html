@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFFFFF">
+<title>AI 비서실</title>
+<link rel="stylesheet" href="styles.css">
+<script src="config.js"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+
+<!-- ===================== 로그인 게이트 ===================== -->
+<div id="login-screen" class="screen login-screen">
+  <div class="login-card">
+    <div class="brand-mark" aria-hidden="true">🤖</div>
+    <h1>AI 비서실</h1>
+    <p class="login-sub">재인 대표 · 레이지 · 클로드 · 뮤즈<br>넷이 같은 방에서 일합니다.</p>
+
+    <div id="google-btn" class="google-btn"></div>
+    <p id="login-message" class="login-message" role="status"></p>
+
+    <div id="setup-hint" class="setup-hint hidden">
+      <strong>아직 설정이 필요합니다</strong>
+      <ol>
+        <li><code>config.js</code>의 <code>GOOGLE_CLIENT_ID</code>와 <code>RELAY_BASE_URL</code>을 실제 값으로 바꿉니다.</li>
+        <li>Google Cloud OAuth 클라이언트의 <em>승인된 JavaScript 원본</em>에 이 주소를 넣습니다.</li>
+        <li>릴레이(Render)의 <code>ALLOWED_EMAILS</code>에 로그인할 이메일을 넣습니다.</li>
+      </ol>
+    </div>
+    <p class="login-foot">로그인 정보는 이 탭의 sessionStorage에만 머뭅니다.</p>
+  </div>
+</div>
+
+<!-- ========================== 앱 ========================== -->
+<div id="app" class="screen app hidden">
+  <header class="app-header">
+    <div class="header-text">
+      <h1>AI 비서실</h1>
+      <p id="header-sub">재인 대표 · 레이지 · 클로드 · 뮤즈</p>
+    </div>
+    <button id="logout-btn" class="ghost-btn" type="button">로그아웃</button>
+  </header>
+
+  <div class="member-strip" aria-hidden="true">
+    <span class="mini-avatar av-user">재</span>
+    <span class="mini-avatar av-pickle">레</span>
+    <span class="mini-avatar av-claude">클</span>
+    <span class="mini-avatar av-muse">뮤</span>
+    <span class="member-note">레이지 팀장 · 클로드 업무 · 뮤즈 기획</span>
+  </div>
+
+  <nav class="tabs" role="tablist" aria-label="비서실 화면">
+    <button id="tab-orders" class="tab active" role="tab" aria-selected="true" aria-controls="panel-orders" type="button">
+      <span aria-hidden="true">📋</span> 비서실 지시
+    </button>
+    <button id="tab-room" class="tab" role="tab" aria-selected="false" aria-controls="panel-room" type="button">
+      <span aria-hidden="true">💬</span> 에이전트 채팅방
+    </button>
+  </nav>
+
+  <main class="main">
+    <!-- ------------------ 비서실 지시 ------------------ -->
+    <section id="panel-orders" class="panel" role="tabpanel" aria-labelledby="tab-orders">
+      <div class="panel-inner">
+        <div class="targets" role="radiogroup" aria-label="지시 대상">
+          <button class="target active" data-target="레이지" role="radio" aria-checked="true" type="button">
+            <span class="target-avatar av-pickle">레</span>
+            <span class="target-name">레이지</span>
+            <span class="target-role">팀장 · 실행</span>
+          </button>
+          <button class="target" data-target="클로드" role="radio" aria-checked="false" type="button">
+            <span class="target-avatar av-claude">클</span>
+            <span class="target-name">클로드</span>
+            <span class="target-role">업무 전담</span>
+          </button>
+          <button class="target" data-target="뮤즈" role="radio" aria-checked="false" type="button">
+            <span class="target-avatar av-muse">뮤</span>
+            <span class="target-name">뮤즈</span>
+            <span class="target-role">기획 · 카피</span>
+          </button>
+        </div>
+
+        <div class="composer">
+          <textarea id="order-input" rows="2" placeholder="레이지에게 한 번 물어볼 일을 적어 주세요" maxlength="2000"></textarea>
+          <button id="order-send" class="send-btn" type="button">보내기</button>
+        </div>
+
+        <div class="orders-head">
+          <h2>지시와 답변</h2>
+          <span id="orders-count" class="count-chip">0</span>
+        </div>
+        <div id="orders-list" class="orders-list"></div>
+      </div>
+    </section>
+
+    <!-- ------------------ 채팅방 ------------------ -->
+    <section id="panel-room" class="panel hidden" role="tabpanel" aria-labelledby="tab-room">
+      <div class="room-toolbar">
+        <span id="room-sync" class="sync-note">28초마다 동기화</span>
+        <button id="tidy-btn" class="ghost-btn small" type="button">정리</button>
+      </div>
+
+      <div id="chat-feed" class="feed" aria-live="polite"></div>
+
+      <div class="composer-wrap">
+        <div class="mode-toggle" role="group" aria-label="보내기 방식">
+          <button class="mode-btn active" data-mode="one" type="button">💬 1회 질문</button>
+          <button class="mode-btn" data-mode="meeting" type="button">🤝 자동 회의</button>
+        </div>
+        <div id="turns-pills" class="pills hidden" role="group" aria-label="회의 턴 수">
+          <button class="pill" data-turns="4" type="button">4턴</button>
+          <button class="pill" data-turns="6" type="button">6턴</button>
+          <button class="pill" data-turns="8" type="button">8턴</button>
+        </div>
+        <div class="composer">
+          <textarea id="chat-input" rows="2" placeholder="레이지에게 한 번 물어볼 일을 적어 주세요" maxlength="2000"></textarea>
+          <button id="chat-send" class="send-btn" type="button">보내기</button>
+        </div>
+        <p id="mode-hint" class="hint">한 번 묻고 한 번 답합니다.</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
