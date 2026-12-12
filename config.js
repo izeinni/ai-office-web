@@ -8,6 +8,6 @@
  *    예) https://ai-office-relay.onrender.com
  */
 window.AI_OFFICE_CONFIG = {
-  GOOGLE_CLIENT_ID: 'YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com',
-  RELAY_BASE_URL: 'YOUR-RELAY-URL.onrender.com'
+  GOOGLE_CLIENT_ID: '593109753037-topc6ivqaehbpif7vdnak8ueue7ipo5l.apps.googleusercontent.com',
+  RELAY_BASE_URL: 'https://ai-office-relay-71nl.onrender.com'
 };
